@@ -169,7 +169,7 @@ public class Comandos_logica {
             return subirPadre();
         }
        if(!nombreValido(nombre)){
-            return "Error: el nombre ingresado no es valido.";
+            return "Error: el nombre ingresado no es valido o está vacío.";
             
         }
        File destino= devolverRuta(nombre);
