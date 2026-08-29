@@ -15,7 +15,7 @@ public class CMD {
      */
     public static void main(String[] args) {
         ConsolaGUI consola = new ConsolaGUI();
-        consola.setVisible(true);
+        consola.mostrarVentana();
     }
     
 }

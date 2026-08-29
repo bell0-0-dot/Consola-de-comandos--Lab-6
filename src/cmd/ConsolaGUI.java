@@ -4,6 +4,8 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import javax.swing.BorderFactory;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -61,6 +63,11 @@ public class ConsolaGUI extends JFrame {
         entrada.setCaretColor(TEXTO);
         entrada.setFont(FUENTE);
         entrada.setBorder(null);
+        entrada.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent evento) {
+                leerEntrada();
+            }
+        });
 
         JPanel panelEntrada = new JPanel(new BorderLayout());
         panelEntrada.setBackground(FONDO);
@@ -68,5 +75,33 @@ public class ConsolaGUI extends JFrame {
         panelEntrada.add(etiquetaPrompt, BorderLayout.WEST);
         panelEntrada.add(entrada, BorderLayout.CENTER);
         add(panelEntrada, BorderLayout.SOUTH);
+    }
+
+    public void mostrarVentana() {
+        setVisible(true);
+        entrada.requestFocusInWindow();
+    }
+
+    private void leerEntrada() {
+        String comando = entrada.getText().trim();
+        salida.append(etiquetaPrompt.getText() + comando + "\n");
+        if (comando.length() > 0) {
+            String resultado = procesar(comando);
+            if (resultado.length() > 0) {
+                salida.append(resultado + "\n");
+            }
+        }
+        entrada.setText("");
+        salida.setCaretPosition(salida.getDocument().getLength());
+        entrada.requestFocusInWindow();
+    }
+
+    private String procesar(String comando) {
+        return "'" + comando + "' no se reconoce como un comando interno o externo.";
+    }
+
+    public void setPrompt(String ruta) {
+        rutaActual = ruta;
+        etiquetaPrompt.setText(rutaActual + ">");
     }
 }
