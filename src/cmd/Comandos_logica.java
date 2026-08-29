@@ -1,11 +1,17 @@
 
 package cmd;
 import java.io.File;
+import java.io.FileWriter;
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 public class Comandos_logica {
     
     private File raiz;
     private File actual;
+    private boolean Escribiendo=false;
+    private FileWriter escritor=null;
     
     public Comandos_logica(){
         raiz=new File("ConsolaSimulada");
@@ -39,6 +45,10 @@ public class Comandos_logica {
     }
     
     public String ejecutar(String txtIngresado){
+        if(Escribiendo){
+            return escritura(txtIngresado);
+        }
+        
         String texto=txtIngresado.trim();
         if(texto.isEmpty()){
             return "";
@@ -59,10 +69,19 @@ public class Comandos_logica {
                 return Mkdir(resto);
             case"Mfile":
                 return Mfile(resto);
-            case "..":
-                return subirPadre();
             case "Cd":
                 return Cd(resto);
+            case "..":
+                return subirPadre();
+            case "Dir":
+                return Dir();
+            case "Date":
+                return Date();
+            case "Time":
+                return Time();
+            case "Wr":
+                return Wr(resto);
+              
             default:
                 return "'"+comando+" ' no se reconoce este comando. Intente de nuevo";
         }
@@ -118,6 +137,67 @@ public class Comandos_logica {
         }
        actual=destino;
        return "";
+    }
+    
+    private String Dir(){
+        File [] archivos=actual.listFiles();
+        if(archivos==null||archivos.length==0){
+            return "La carpeta está vacía ";
+        }
+        StringBuilder listaArchivos=new StringBuilder();
+        for(File archivo: archivos){
+            String tipo=archivo.isDirectory()?"<DIR>":"  ";
+            listaArchivos.append(tipo).append("  ").append(archivo.getName())
+                    .append("\n");
+        }
+        return listaArchivos.toString().trim();
+    }
+    
+    private String Date(){
+        LocalDate hoy=LocalDate.now();
+        DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        return "Fecha actual: "+hoy.format(formato);
+    }
+    
+    private String Time(){
+        LocalTime ahora= LocalTime.now();
+        DateTimeFormatter formato = DateTimeFormatter.ofPattern("HH:mm:ss");
+        return "Hora actual: " + ahora.format(formato);
+    }
+    
+    private String Wr(String nombre){
+        if(nombreValido(nombre)){
+            return "Error: El nombre ingresado es inválido";
+        }
+        File archivo=devolverRuta(nombre);
+        try{
+            escritor=new FileWriter(archivo);
+            Escribiendo=true;
+            return "Escribiendo en ' "+nombre+" '. Escriba Exit para terminar";
+        }catch (IOException e){
+            return "Error al abrir el archivo. Intente de nuevo";
+        }
+        
+    }
+    private String escritura(String texto){
+        if(texto.equals("EXIT")){
+             try {
+            escritor.close();
+        } catch (IOException e) {
+            return "Error al cerrar el archivo: " + e.getMessage();
+        } finally {
+            Escribiendo = false;
+            escritor = null;
+        }
+        return "Se guardo correctamente el contenido escrito";
+        }
+        try {
+            escritor.write(texto + "\n");
+        } catch (IOException e) {
+            return "Error al escribir la línea: " + e.getMessage();
+        }
+        return "";
+            
     }
     
 }
