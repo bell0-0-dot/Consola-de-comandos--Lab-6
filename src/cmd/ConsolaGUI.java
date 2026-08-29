@@ -148,18 +148,15 @@ public class ConsolaGUI extends JFrame {
     }
 
     private String procesar(String comando) {
-        if (comando.equals("Cls")) {
+        String resultado = logica.ejecutar(comando);
+        setPrompt(rutaCorta(logica.prompt()));
+        if (resultado.equals(Comandos_logica.LIMPIAR)) {
             salida.setText("");
             return "";
         }
-        if (comando.equals("Exit")) {
+        if (resultado.equals(Comandos_logica.SALIR)) {
             System.exit(0);
         }
-        if (comando.equals("Help")) {
-            return textoAyuda();
-        }
-        String resultado = logica.ejecutar(comando);
-        setPrompt(rutaCorta(logica.prompt()));
         return resultado;
     }
 
@@ -169,30 +166,6 @@ public class ConsolaGUI extends JFrame {
             return ruta;
         }
         return "C:\\" + ruta.substring(posicion);
-    }
-
-    private String textoAyuda() {
-        String ayuda = "Comandos disponibles:\n\n";
-        ayuda += "Mkdir <nombre>          Crea una nueva carpeta.\n";
-        ayuda += "Mfile <nombre.ext>      Crea un nuevo archivo.\n";
-        ayuda += "Rm <nombre>             Elimina un archivo o carpeta.\n";
-        ayuda += "Cd <carpeta>            Cambia a la carpeta indicada.\n";
-        ayuda += "..                      Regresa a la carpeta anterior.\n";
-        ayuda += "Dir                     Lista los archivos y carpetas actuales.\n";
-        ayuda += "Date                    Muestra la fecha actual del sistema.\n";
-        ayuda += "Time                    Muestra la hora actual del sistema.\n";
-        ayuda += "Wr <archivo.ext>        Escribe en el archivo, termina con EXIT.\n";
-        ayuda += "Rd <archivo.ext>        Muestra el contenido del archivo.\n";
-        ayuda += "Ap <archivo.ext>        Agrega al final, termina con EXIT.\n";
-        ayuda += "Ren <actual> <nuevo>    Renombra un archivo o carpeta.\n";
-        ayuda += "Copy <origen> <destino> Copia el contenido a un archivo nuevo.\n";
-        ayuda += "Find <nombre>           Busca archivos o carpetas por nombre.\n";
-        ayuda += "Info <nombre>           Muestra tipo, ruta, tamano y modificacion.\n";
-        ayuda += "Tree                    Muestra la estructura en forma de arbol.\n";
-        ayuda += "Cls                     Limpia la pantalla.\n";
-        ayuda += "Help                    Muestra esta lista de comandos.\n";
-        ayuda += "Exit                    Cierra la aplicacion.";
-        return ayuda;
     }
 
     public void setPrompt(String ruta) {
