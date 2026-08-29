@@ -64,26 +64,26 @@ public class Comandos_logica {
             case "Cd":
                 return Cd(resto);
             default:
-                return "'"+comando+" ' no se reconoce este comando. Intente de nuevo";
+                return "'"+comando+"' no se reconoce como un comando interno o externo.";
         }
         
     }
     private String Mkdir(String nombre){
         if(!nombreValido(nombre)){
-            return "Error: El nombre ingresado es Inválido";
+            return "Error: el nombre ingresado no es valido.";
         }
         File carpeta= devolverRuta(nombre);
         if(carpeta.exists()){
             return "Error: ya existe una carpeta con este nombre";
         }
         boolean fueCreada=carpeta.mkdir();
-        return fueCreada?"carpeta '"+nombre+"'creada correctamente":"Error no se"
-                + "pudo crear la carpeta'"+nombre;
+        return fueCreada?"Carpeta '"+nombre+"' creada correctamente."
+                :"Error: no se pudo crear la carpeta '"+nombre+"'.";
     }
     
     private String Mfile(String nombre){
         if(!nombreValido(nombre)){
-            return "Error: El nombre ingresado es Inválido";
+            return "Error: el nombre ingresado no es valido.";
             
         }
         File archivo=devolverRuta(nombre);
@@ -93,9 +93,9 @@ public class Comandos_logica {
         try{
             boolean fueCreado=archivo.createNewFile();
             return fueCreado?"Archivo '"+nombre+"' creado correctamente."
-                    :"Error: no se pudo crear el archivo '"+nombre;
+                    :"Error: no se pudo crear el archivo '"+nombre+"'.";
         }catch(IOException e ){
-            return "Error al crear el achivo: "+ e.getMessage();
+            return "Error al crear el archivo: "+ e.getMessage();
         }
     }
     
@@ -108,8 +108,11 @@ public class Comandos_logica {
         
     }
     private String Cd(String nombre){
+       if(nombre.equals("..")){
+            return subirPadre();
+        }
        if(!nombreValido(nombre)){
-            return "Error: El nombre ingresado es Inválido";
+            return "Error: el nombre ingresado no es valido.";
             
         }
        File destino= devolverRuta(nombre);
