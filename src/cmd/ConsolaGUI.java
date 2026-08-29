@@ -29,10 +29,12 @@ public class ConsolaGUI extends JFrame {
     private String rutaActual;
     private ArrayList<String> historial;
     private int indiceHistorial;
+    private Comandos_logica logica;
 
     public ConsolaGUI() {
         super("Simulador de Consola de Comandos");
-        rutaActual = "C:\\ConsolaSimulada";
+        logica = new Comandos_logica();
+        rutaActual = rutaCorta(logica.prompt());
         historial = new ArrayList<String>();
         indiceHistorial = 0;
         armarVentana();
@@ -156,7 +158,17 @@ public class ConsolaGUI extends JFrame {
         if (comando.equals("Help")) {
             return textoAyuda();
         }
-        return "'" + comando + "' no se reconoce como un comando interno o externo.";
+        String resultado = logica.ejecutar(comando);
+        setPrompt(rutaCorta(logica.prompt()));
+        return resultado;
+    }
+
+    private String rutaCorta(String ruta) {
+        int posicion = ruta.indexOf("ConsolaSimulada");
+        if (posicion == -1) {
+            return ruta;
+        }
+        return "C:\\" + ruta.substring(posicion);
     }
 
     private String textoAyuda() {
