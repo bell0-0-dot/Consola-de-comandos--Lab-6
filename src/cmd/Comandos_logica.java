@@ -83,7 +83,7 @@ public class Comandos_logica {
                 return Wr(resto);
               
             default:
-                return "'"+comando+" ' no se reconoce este comando. Intente de nuevo";
+                return "'"+comando+"' no se reconoce este comando. Intente de nuevo";
         }
         
     }
