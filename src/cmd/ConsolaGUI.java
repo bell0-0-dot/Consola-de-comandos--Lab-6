@@ -6,6 +6,9 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
+import java.util.ArrayList;
 import javax.swing.BorderFactory;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -24,10 +27,14 @@ public class ConsolaGUI extends JFrame {
     private JTextField entrada;
     private JLabel etiquetaPrompt;
     private String rutaActual;
+    private ArrayList<String> historial;
+    private int indiceHistorial;
 
     public ConsolaGUI() {
         super("Simulador de Consola de Comandos");
         rutaActual = "C:\\ConsolaSimulada";
+        historial = new ArrayList<String>();
+        indiceHistorial = 0;
         armarVentana();
         mostrarBanner();
     }
@@ -69,6 +76,16 @@ public class ConsolaGUI extends JFrame {
                 leerEntrada();
             }
         });
+        entrada.addKeyListener(new KeyAdapter() {
+            public void keyPressed(KeyEvent evento) {
+                if (evento.getKeyCode() == KeyEvent.VK_UP) {
+                    mostrarComandoAnterior();
+                }
+                if (evento.getKeyCode() == KeyEvent.VK_DOWN) {
+                    mostrarComandoSiguiente();
+                }
+            }
+        });
 
         JPanel panelEntrada = new JPanel(new BorderLayout());
         panelEntrada.setBackground(FONDO);
@@ -87,6 +104,8 @@ public class ConsolaGUI extends JFrame {
         String comando = entrada.getText().trim();
         salida.append(etiquetaPrompt.getText() + comando + "\n");
         if (comando.length() > 0) {
+            historial.add(comando);
+            indiceHistorial = historial.size();
             String resultado = procesar(comando);
             if (resultado.length() > 0) {
                 salida.append(resultado + "\n");
@@ -95,6 +114,29 @@ public class ConsolaGUI extends JFrame {
         entrada.setText("");
         salida.setCaretPosition(salida.getDocument().getLength());
         entrada.requestFocusInWindow();
+    }
+
+    private void mostrarComandoAnterior() {
+        if (historial.size() > 0) {
+            if (indiceHistorial > 0) {
+                indiceHistorial--;
+            }
+            entrada.setText(historial.get(indiceHistorial));
+            entrada.setCaretPosition(entrada.getText().length());
+        }
+    }
+
+    private void mostrarComandoSiguiente() {
+        if (historial.size() > 0) {
+            if (indiceHistorial < historial.size() - 1) {
+                indiceHistorial++;
+                entrada.setText(historial.get(indiceHistorial));
+            } else {
+                indiceHistorial = historial.size();
+                entrada.setText("");
+            }
+            entrada.setCaretPosition(entrada.getText().length());
+        }
     }
 
     private void mostrarBanner() {
